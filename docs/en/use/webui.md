@@ -12,6 +12,7 @@ These paths use the current default sidebar with a fixed menu order. Extension i
 | Providers → Add Provider → Agent Runner | Config → Select a profile → AI → `…` beside the AI heading → Change execution mode |
 | Providers → Decision (after Chat Completion) | Providers → Decision (balance-scale icon, between Text to Speech and Embedding) |
 | Providers → Model configuration → Custom request body parameters → Modify | Providers → Model configuration → Advanced Configuration... → Custom request body parameters → Modify (Reasoning Effort appears in the main model dialog) |
+| xAI Chat Completions → Enable native search (Live Search) | xAI Responses → Advanced Configuration → Enable Web Search. See [xAI search settings and migration](../providers/start.md#xai-web-search-and-x-search). |
 | Data / Dashboard | Data & Logs → Statistics |
 | Conversation Management / Conversations | Data & Logs → Conversations |
 | Logs / Console | Data & Logs → Logs |

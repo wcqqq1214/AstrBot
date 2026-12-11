@@ -469,6 +469,10 @@ class ProviderManager:
                 from .sources.groq_source import ProviderGroq as ProviderGroq
             case "xai_chat_completion":
                 from .sources.xai_source import ProviderXAI as ProviderXAI
+            case "xai_responses":
+                from .sources.xai_source import (
+                    ProviderXAIResponses as ProviderXAIResponses,
+                )
             case "aihubmix_chat_completion":
                 from .sources.oai_aihubmix_source import (
                     ProviderAIHubMix as ProviderAIHubMix,

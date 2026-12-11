@@ -2,14 +2,21 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from mcp.types import CallToolResult, TextContent
 from openai import _base_client
 from openai.types.responses import Response
 
+from astrbot.core.agent.events import WebSearchSources
+from astrbot.core.agent.hooks import BaseAgentRunHooks
+from astrbot.core.agent.run_context import ContextWrapper
+from astrbot.core.agent.runners.tool_loop_agent_runner import ToolLoopAgentRunner
 from astrbot.core.agent.tool import FunctionTool, ToolSet
 from astrbot.core.config.default import CONFIG_METADATA_2
+from astrbot.core.provider.entities import ProviderRequest
 from astrbot.core.provider.sources.openai_responses_source import (
     ProviderOpenAIResponses,
 )
+from astrbot.core.provider.sources.xai_source import ProviderXAIResponses
 
 
 def _make_provider(overrides: dict | None = None) -> ProviderOpenAIResponses:
@@ -61,9 +68,10 @@ def test_responses_provider_templates_are_independent_and_stateless():
     assert templates["OpenAI Responses"]["api_base"] == "https://api.openai.com/v1"
     assert templates["DeepSeek Responses"]["type"] == "openai_responses"
     assert templates["DeepSeek Responses"]["api_base"] == "https://api.deepseek.com/v1"
-    assert templates["xAI"]["type"] == "openai_responses"
+    assert templates["xAI"]["type"] == "xai_responses"
     assert templates["xAI"]["api_base"] == "https://api.x.ai/v1"
-    assert templates["xAI"]["xai_native_search"] is False
+    assert templates["xAI"]["xai_web_search"]["enabled"] is False
+    assert templates["xAI"]["xai_x_search"]["enabled"] is False
 
 
 def test_convert_chat_history_preserves_response_items_and_function_calls():
@@ -538,8 +546,16 @@ async def test_parse_response_extracts_deduplicated_xai_url_and_top_level_citati
     )
     parsed = await provider._parse_response(annotated, tools=None)
     assert parsed.web_search_sources == [
-        {"index": "1", "url": "https://x.ai/news", "title": "xAI News"},
-        {"index": "2", "url": "https://docs.x.ai/", "title": "https://docs.x.ai/"},
+        {
+            "index": "xai:https://x.ai/news",
+            "url": "https://x.ai/news",
+            "title": "xAI News",
+        },
+        {
+            "index": "xai:https://docs.x.ai/",
+            "url": "https://docs.x.ai/",
+            "title": "https://docs.x.ai/",
+        },
     ]
 
     top_level = _make_response(
@@ -558,14 +574,192 @@ async def test_parse_response_extracts_deduplicated_xai_url_and_top_level_citati
     )
     parsed_fallback = await provider._parse_response(top_level, tools=None)
     assert parsed_fallback.web_search_sources == [
-        {"index": "1", "url": "https://x.ai/company", "title": "https://x.ai/company"},
-        {"index": "2", "url": "https://x.ai/", "title": "https://x.ai/"},
+        {
+            "index": "xai:https://x.ai/company",
+            "url": "https://x.ai/company",
+            "title": "https://x.ai/company",
+        },
+        {
+            "index": "xai:https://x.ai/",
+            "url": "https://x.ai/",
+            "title": "https://x.ai/",
+        },
     ]
     other = _make_provider()
     for response in (annotated, top_level):
         assert not (
             await other._parse_response(response, tools=None)
         ).web_search_sources
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("streaming", [False, True])
+async def test_xai_search_and_function_results_share_a_responses_turn(
+    streaming, monkeypatch
+):
+    httpx = (
+        _base_client.httpx2 if hasattr(_base_client, "httpx2") else _base_client.httpx
+    )
+    search_call = {
+        "type": "custom_tool_call",
+        "call_id": "x_1",
+        "name": "x_keyword_search",
+        "input": '{"query":"from:xai"}',
+    }
+    function_call = {
+        "type": "function_call",
+        "name": "lookup",
+        "call_id": "call_lookup",
+        "arguments": "{}",
+    }
+    post_url = "https://x.com/xai/status/123"
+    answer = f"Recent post [[1]]({post_url})"
+    responses = iter(
+        [
+            _make_response([search_call, function_call]),
+            _make_response(
+                [
+                    {
+                        "id": "msg_2",
+                        "type": "message",
+                        "role": "assistant",
+                        "status": "completed",
+                        "content": [
+                            {
+                                "type": "output_text",
+                                "text": answer,
+                                "annotations": [
+                                    {
+                                        "type": "url_citation",
+                                        "url": post_url,
+                                        "title": "1",
+                                        "start_index": 12,
+                                        "end_index": len(answer),
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ]
+            ),
+        ]
+    )
+    requests = []
+
+    def handle(request):
+        requests.append(json.loads(request.content))
+        response = next(responses).model_dump(mode="json", exclude_none=True)
+        if streaming:
+            event = json.dumps(
+                {
+                    "type": "response.completed",
+                    "sequence_number": 1,
+                    "response": response,
+                }
+            )
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/event-stream"},
+                text=f"data: {event}\n\n",
+            )
+        return httpx.Response(200, json=response)
+
+    class LocalExecutor:
+        async def execute(self, tool, run_context, **tool_args):
+            assert tool.name == "lookup"
+            yield CallToolResult(
+                content=[TextContent(type="text", text="Local result")]
+            )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        monkeypatch.setattr(
+            ProviderXAIResponses, "_create_http_client", lambda self, config: client
+        )
+        provider = ProviderXAIResponses(
+            {
+                "id": "xai/grok-test",
+                "type": "xai_responses",
+                "model": "grok-test",
+                "key": ["test-key"],
+                "api_base": "https://api.x.ai/v1",
+                "custom_extra_body": {"tools": [{"type": "x_search"}]},
+                "xai_web_search": {
+                    "enabled": True,
+                    "excluded_domains": ["example.org"],
+                    "user_location": {"city": "Taipei"},
+                },
+                "xai_x_search": {
+                    "enabled": True,
+                    "allowed_x_handles": ["xai"],
+                    "from_date": "2026-11-01",
+                    "to_date": "2026-12-01",
+                    "enable_video_understanding": True,
+                },
+            },
+            {},
+        )
+        lookup = FunctionTool(
+            name="lookup",
+            description="Look up a local value",
+            parameters={"type": "object", "properties": {}},
+        )
+        runner = ToolLoopAgentRunner()
+        await runner.reset(
+            provider=provider,
+            request=ProviderRequest(
+                prompt="Find a post and look up a local value",
+                func_tool=ToolSet([lookup]),
+            ),
+            run_context=ContextWrapper(context=None),
+            tool_executor=LocalExecutor(),
+            agent_hooks=BaseAgentRunHooks(),
+            streaming=streaming,
+        )
+        events = [event async for event in runner.step_until_done(3)]
+
+    first, second = requests
+    assert first["tool_choice"] == second["tool_choice"] == "auto"
+    assert first["store"] is second["store"] is False
+    assert first["include"] == second["include"] == ["reasoning.encrypted_content"]
+    assert (
+        first["tools"]
+        == second["tools"]
+        == [
+            {"type": "function", **ToolSet([lookup]).openai_schema()[0]["function"]},
+            {
+                "type": "web_search",
+                "filters": {"excluded_domains": ["example.org"]},
+                "user_location": {"type": "approximate", "city": "Taipei"},
+            },
+            {
+                "type": "x_search",
+                "allowed_x_handles": ["xai"],
+                "from_date": "2026-11-01",
+                "to_date": "2026-12-01",
+                "enable_video_understanding": True,
+            },
+        ]
+    )
+    assert second["input"][1:] == [
+        search_call,
+        function_call,
+        {
+            "type": "function_call_output",
+            "call_id": "call_lookup",
+            "output": "Local result",
+        },
+    ]
+    final = runner.get_final_llm_resp()
+    assert final.completion_text == answer
+    assert final.web_search_sources == [
+        {"index": f"xai:{post_url}", "url": post_url, "title": post_url}
+    ]
+    assert [
+        source
+        for event in events
+        if isinstance(event, WebSearchSources)
+        for source in event.sources
+    ] == final.web_search_sources
 
 
 @pytest.mark.asyncio

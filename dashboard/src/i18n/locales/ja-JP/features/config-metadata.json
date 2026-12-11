@@ -1610,6 +1610,74 @@
       "genie_language": {
         "description": "言語"
       },
+      "xai_web_search": {
+        "description": "ウェブ検索",
+        "enabled": {
+          "description": "ウェブ検索を有効化",
+          "hint": "1,000 回の呼び出しにつき 5 米ドル。モデルのトークン料金は別途かかります。"
+        },
+        "allowed_domains": {
+          "description": "検索対象のドメイン",
+          "hint": "いずれかのリストに最大 5 件のドメインを指定できます。"
+        },
+        "excluded_domains": {
+          "description": "除外するドメイン",
+          "hint": "いずれかのリストに最大 5 件のドメインを指定できます。"
+        },
+        "enable_image_understanding": {
+          "description": "画像の内容を理解",
+          "hint": "X 検索も有効にすると、X 検索で見つかった画像をモデルが確認できます。"
+        },
+        "enable_image_search": {
+          "description": "画像を検索"
+        },
+        "user_location": {
+          "description": "検索に使うおおよその位置",
+          "country": {
+            "description": "国コード",
+            "hint": "US などの 2 文字の国コード。"
+          },
+          "city": {
+            "description": "都市"
+          },
+          "region": {
+            "description": "地域"
+          },
+          "timezone": {
+            "description": "タイムゾーン",
+            "hint": "Asia/Tokyo などの IANA タイムゾーン。"
+          }
+        }
+      },
+      "xai_x_search": {
+        "description": "X 検索",
+        "enabled": {
+          "description": "X 検索を有効化",
+          "hint": "取得した投稿 1,000 件につき 5 米ドル、プロフィール 1,000 件につき 10 米ドル。モデルのトークン料金は別途かかります。"
+        },
+        "allowed_x_handles": {
+          "description": "検索対象の X ユーザー名",
+          "hint": "いずれかのリストに最大 20 件のユーザー名を記号なしで指定できます。"
+        },
+        "excluded_x_handles": {
+          "description": "除外する X ユーザー名",
+          "hint": "いずれかのリストに最大 20 件のユーザー名を記号なしで指定できます。"
+        },
+        "from_date": {
+          "description": "開始日",
+          "hint": "YYYY-MM-DD。この日の UTC 0 時から検索します。"
+        },
+        "to_date": {
+          "description": "終了日",
+          "hint": "YYYY-MM-DD。この日の UTC 0 時より前を検索します。"
+        },
+        "enable_image_understanding": {
+          "description": "画像の内容を理解"
+        },
+        "enable_video_understanding": {
+          "description": "動画の内容を理解"
+        }
+      },
       "xai_native_search": {
         "description": "ネイティブ検索を有効化",
         "hint": "有効にすると、xAI ネイティブ Web Search を使用してウェブ検索を行います（従量課金）。xAI プロバイダーにのみ適用されます。"

@@ -1455,7 +1455,7 @@ CONFIG_METADATA_2 = {
                     "xAI": {
                         "id": "xai",
                         "provider": "xai",
-                        "type": "openai_responses",
+                        "type": "xai_responses",
                         "provider_type": "chat_completion",
                         "enable": True,
                         "key": [],
@@ -1463,7 +1463,28 @@ CONFIG_METADATA_2 = {
                         "timeout": 120,
                         "proxy": "",
                         "custom_headers": {},
-                        "xai_native_search": False,
+                        "xai_web_search": {
+                            "enabled": False,
+                            "allowed_domains": [],
+                            "excluded_domains": [],
+                            "enable_image_understanding": False,
+                            "enable_image_search": False,
+                            "user_location": {
+                                "country": "",
+                                "city": "",
+                                "region": "",
+                                "timezone": "",
+                            },
+                        },
+                        "xai_x_search": {
+                            "enabled": False,
+                            "allowed_x_handles": [],
+                            "excluded_x_handles": [],
+                            "from_date": "",
+                            "to_date": "",
+                            "enable_image_understanding": False,
+                            "enable_video_understanding": False,
+                        },
                     },
                     "DeepSeek": {
                         "id": "deepseek",
@@ -2281,9 +2302,120 @@ CONFIG_METADATA_2 = {
                     "xai_native_search": {
                         "description": "启用原生搜索功能",
                         "type": "bool",
-                        "hint": "启用后，将通过 xAI 原生 Web Search 进行联网检索（按需计费）。仅对 xAI 提供商生效。",
+                        "hint": "provider_group.provider.xai_web_search.enabled.hint",
                         "condition": {
                             "provider": "xai",
+                            "type": "openai_responses",
+                        },
+                    },
+                    "xai_web_search": {
+                        "type": "object",
+                        "description": "provider_group.provider.xai_web_search.description",
+                        "condition": {"type": "xai_responses"},
+                        "items": {
+                            "enabled": {
+                                "type": "bool",
+                                "description": "provider_group.provider.xai_web_search.enabled.description",
+                                "hint": "provider_group.provider.xai_web_search.enabled.hint",
+                            },
+                            "allowed_domains": {
+                                "type": "list",
+                                "description": "provider_group.provider.xai_web_search.allowed_domains.description",
+                                "hint": "provider_group.provider.xai_web_search.allowed_domains.hint",
+                                "items": {"type": "string"},
+                                "condition": {"enabled": True},
+                            },
+                            "excluded_domains": {
+                                "type": "list",
+                                "description": "provider_group.provider.xai_web_search.excluded_domains.description",
+                                "hint": "provider_group.provider.xai_web_search.excluded_domains.hint",
+                                "items": {"type": "string"},
+                                "condition": {"enabled": True},
+                            },
+                            "enable_image_understanding": {
+                                "type": "bool",
+                                "description": "provider_group.provider.xai_web_search.enable_image_understanding.description",
+                                "hint": "provider_group.provider.xai_web_search.enable_image_understanding.hint",
+                                "condition": {"enabled": True},
+                            },
+                            "enable_image_search": {
+                                "type": "bool",
+                                "description": "provider_group.provider.xai_web_search.enable_image_search.description",
+                                "condition": {"enabled": True},
+                            },
+                            "user_location": {
+                                "type": "object",
+                                "description": "provider_group.provider.xai_web_search.user_location.description",
+                                "condition": {"enabled": True},
+                                "items": {
+                                    "country": {
+                                        "type": "string",
+                                        "description": "provider_group.provider.xai_web_search.user_location.country.description",
+                                        "hint": "provider_group.provider.xai_web_search.user_location.country.hint",
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "description": "provider_group.provider.xai_web_search.user_location.city.description",
+                                    },
+                                    "region": {
+                                        "type": "string",
+                                        "description": "provider_group.provider.xai_web_search.user_location.region.description",
+                                    },
+                                    "timezone": {
+                                        "type": "string",
+                                        "description": "provider_group.provider.xai_web_search.user_location.timezone.description",
+                                        "hint": "provider_group.provider.xai_web_search.user_location.timezone.hint",
+                                    },
+                                },
+                            },
+                        },
+                    },
+                    "xai_x_search": {
+                        "type": "object",
+                        "description": "provider_group.provider.xai_x_search.description",
+                        "condition": {"type": "xai_responses"},
+                        "items": {
+                            "enabled": {
+                                "type": "bool",
+                                "description": "provider_group.provider.xai_x_search.enabled.description",
+                                "hint": "provider_group.provider.xai_x_search.enabled.hint",
+                            },
+                            "allowed_x_handles": {
+                                "type": "list",
+                                "description": "provider_group.provider.xai_x_search.allowed_x_handles.description",
+                                "hint": "provider_group.provider.xai_x_search.allowed_x_handles.hint",
+                                "items": {"type": "string"},
+                                "condition": {"enabled": True},
+                            },
+                            "excluded_x_handles": {
+                                "type": "list",
+                                "description": "provider_group.provider.xai_x_search.excluded_x_handles.description",
+                                "hint": "provider_group.provider.xai_x_search.excluded_x_handles.hint",
+                                "items": {"type": "string"},
+                                "condition": {"enabled": True},
+                            },
+                            "from_date": {
+                                "type": "string",
+                                "description": "provider_group.provider.xai_x_search.from_date.description",
+                                "hint": "provider_group.provider.xai_x_search.from_date.hint",
+                                "condition": {"enabled": True},
+                            },
+                            "to_date": {
+                                "type": "string",
+                                "description": "provider_group.provider.xai_x_search.to_date.description",
+                                "hint": "provider_group.provider.xai_x_search.to_date.hint",
+                                "condition": {"enabled": True},
+                            },
+                            "enable_image_understanding": {
+                                "type": "bool",
+                                "description": "provider_group.provider.xai_x_search.enable_image_understanding.description",
+                                "condition": {"enabled": True},
+                            },
+                            "enable_video_understanding": {
+                                "type": "bool",
+                                "description": "provider_group.provider.xai_x_search.enable_video_understanding.description",
+                                "condition": {"enabled": True},
+                            },
                         },
                     },
                     "rerank_api_base": {

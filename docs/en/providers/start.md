@@ -34,6 +34,17 @@ Using DeepSeek as an example, assuming you have registered and logged in to a De
 6. Click **Save and Fetch Models**, find the desired model, click `+`, and make sure it is enabled. If the model list cannot be fetched, click **Save Configuration**, then **Custom Model** and enter the model ID. Use **Test Model** beside the model to check connectivity.
 7. Open **Config**, select the profile to use, and go to **AI → Model**. Set **Chat Model** to the model you just added, then click **Save Configuration** at the bottom right. This setting is for AstrBot built-in AI.
 
+## xAI Web Search and X Search
+
+In **Providers → Chat Completion**, add an **xAI** source and use a Grok model that supports server-side tools. Open the source's **Advanced Configuration** to enable **Web Search**, **X Search**, or both. The model decides when to search.
+
+- **Web Search** bills US$5 per 1,000 calls. Use either the allowed or excluded domain list, with up to five domains. You can also configure image search, image understanding, and approximate location. Web Search image understanding also applies to images found by X Search when both tools are enabled.
+- **X Search** bills US$5 per 1,000 posts fetched and US$10 per 1,000 profiles fetched. Use either handle list, with up to 20 usernames without the at sign. The date range is UTC and uses `YYYY-MM-DD`. The start date is inclusive and the end date is exclusive. Image and video understanding can be enabled separately.
+
+Both search tools are off by default. Model token charges apply separately. WebChat shows links to sources cited in replies, including X posts.
+
+**Previous entry → current entry** — xAI Chat Completions **Enable native search** (Live Search) → xAI Responses **Advanced Configuration → Enable Web Search**. Existing xAI `openai_responses` sources keep their existing web search option. To switch an existing source, stop AstrBot and set the source's `type` to `xai_responses` in `data/cmd_config.json`. Update any explicit adapter type override on a model under that source. Keep the source ID and model IDs, restart AstrBot, then enable the tools you want.
+
 ## Using Environment Variables to Load Keys
 
 > Introduced in v4.13.0.

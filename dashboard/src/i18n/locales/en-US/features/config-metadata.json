@@ -1505,6 +1505,74 @@
       "genie_language": {
         "description": "Language"
       },
+      "xai_web_search": {
+        "description": "Web Search",
+        "enabled": {
+          "description": "Enable Web Search",
+          "hint": "US$5 per 1,000 calls, plus model token charges."
+        },
+        "allowed_domains": {
+          "description": "Allowed domains",
+          "hint": "Use either list with at most 5 domains."
+        },
+        "excluded_domains": {
+          "description": "Excluded domains",
+          "hint": "Use either list with at most 5 domains."
+        },
+        "enable_image_understanding": {
+          "description": "Understand images",
+          "hint": "With X Search enabled, this also lets the model inspect images found on X."
+        },
+        "enable_image_search": {
+          "description": "Search for images"
+        },
+        "user_location": {
+          "description": "Approximate search location",
+          "country": {
+            "description": "Country code",
+            "hint": "Two-letter country code, such as US."
+          },
+          "city": {
+            "description": "City"
+          },
+          "region": {
+            "description": "Region"
+          },
+          "timezone": {
+            "description": "Time zone",
+            "hint": "IANA time zone, such as America/Chicago."
+          }
+        }
+      },
+      "xai_x_search": {
+        "description": "X Search",
+        "enabled": {
+          "description": "Enable X Search",
+          "hint": "US$5 per 1,000 posts fetched and US$10 per 1,000 profiles fetched, plus model token charges."
+        },
+        "allowed_x_handles": {
+          "description": "Allowed X handles",
+          "hint": "Use either list with at most 20 handles, without the at sign."
+        },
+        "excluded_x_handles": {
+          "description": "Excluded X handles",
+          "hint": "Use either list with at most 20 handles, without the at sign."
+        },
+        "from_date": {
+          "description": "Start date",
+          "hint": "YYYY-MM-DD, inclusive from midnight UTC."
+        },
+        "to_date": {
+          "description": "End date",
+          "hint": "YYYY-MM-DD, exclusive from midnight UTC."
+        },
+        "enable_image_understanding": {
+          "description": "Understand images"
+        },
+        "enable_video_understanding": {
+          "description": "Understand videos"
+        }
+      },
       "xai_native_search": {
         "description": "Enable native search",
         "hint": "When enabled, uses xAI native Web Search for web queries (billed on demand). Only applies to xAI providers."

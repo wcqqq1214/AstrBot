@@ -453,8 +453,21 @@ export function useProviderSources(options: UseProviderSourcesOptions) {
       source.ollama_disable_thinking = false
     }
 
-    if (source.provider === 'xai' && source.xai_native_search === undefined) {
-      source.xai_native_search = false
+    if (source.type === 'openai_responses' && source.provider === 'xai') {
+      source.xai_native_search ??= false
+    }
+
+    if (source.type === 'xai_responses') {
+      const template = providerTemplates.value.xAI
+      source.xai_web_search = {
+        ...template.xai_web_search,
+        ...source.xai_web_search,
+        user_location: {
+          ...template.xai_web_search.user_location,
+          ...source.xai_web_search?.user_location
+        }
+      }
+      source.xai_x_search = { ...template.xai_x_search, ...source.xai_x_search }
     }
 
     return source

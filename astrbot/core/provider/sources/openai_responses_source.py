@@ -28,6 +28,7 @@ class ProviderOpenAIResponses(ProviderOpenAIOfficial):
     """OpenAI-compatible stateless Responses API provider adapter."""
 
     _REASONING_STATE_TYPE = "openai_responses_reasoning"
+    _REPLAY_ITEM_TYPES = {"reasoning"}
 
     def __init__(self, provider_config: dict, provider_settings: dict) -> None:
         """Initialize the Responses API client.
@@ -140,6 +141,7 @@ class ProviderOpenAIResponses(ProviderOpenAIOfficial):
                                     item
                                     for item in state["items"]
                                     if isinstance(item, dict)
+                                    and item.get("type") in self._REPLAY_ITEM_TYPES
                                 ]
                         if restored_items:
                             reasoning_items.extend(restored_items)
@@ -320,8 +322,10 @@ class ProviderOpenAIResponses(ProviderOpenAIOfficial):
                 function = tool.get("function", {})
                 response_tools.append({"type": "function", **function})
 
-        if self.provider_config.get("provider") == "xai" and bool(
-            self.provider_config.get("xai_native_search", False)
+        if (
+            self.provider_config.get("type") == "openai_responses"
+            and self.provider_config.get("provider") == "xai"
+            and self.provider_config.get("xai_native_search")
         ):
             configured = extra_body.pop("tools", None) or []
             configured_names = {
@@ -594,7 +598,9 @@ class ProviderOpenAIResponses(ProviderOpenAIOfficial):
         serialized_reasoning_items: list[dict] = []
         web_search_sources: list[dict[str, Any]] = []
         seen_source_urls: set[str] = set()
-        is_xai = self.provider_config.get("provider") == "xai"
+        is_xai = self.provider_config.get("type") == "xai_responses" or (
+            self.provider_config.get("provider") == "xai"
+        )
 
         for item in self._field(response, "output", []) or []:
             item_type = self._field(item, "type")
@@ -612,19 +618,21 @@ class ProviderOpenAIResponses(ProviderOpenAIOfficial):
                             if not url or url in seen_source_urls:
                                 continue
                             seen_source_urls.add(url)
-                            title = self._field(annotation, "title") or url
+                            label = self._field(annotation, "title") or ""
                             web_search_sources.append(
                                 {
-                                    "index": str(len(web_search_sources) + 1),
+                                    "index": f"xai:{url}",
                                     "url": url,
-                                    "title": title,
+                                    "title": label
+                                    if label and not label.isdecimal()
+                                    else url,
                                 }
                             )
                     elif content_type == "refusal":
                         text_parts.append(str(self._field(content, "refusal", "")))
                 continue
 
-            if item_type == "reasoning":
+            if item_type in self._REPLAY_ITEM_TYPES:
                 if hasattr(item, "model_dump"):
                     serialized_item = item.model_dump(mode="json", exclude_none=True)
                 elif isinstance(item, dict):
@@ -634,6 +642,7 @@ class ProviderOpenAIResponses(ProviderOpenAIOfficial):
                 if serialized_item:
                     serialized_reasoning_items.append(serialized_item)
 
+            if item_type == "reasoning":
                 item_reasoning: list[str] = []
                 for content in self._field(item, "content", []) or []:
                     if self._field(content, "type") == "reasoning_text":
@@ -687,7 +696,7 @@ class ProviderOpenAIResponses(ProviderOpenAIOfficial):
                 seen_source_urls.add(url)
                 web_search_sources.append(
                     {
-                        "index": str(len(web_search_sources) + 1),
+                        "index": f"xai:{url}",
                         "url": url,
                         "title": url,
                     }

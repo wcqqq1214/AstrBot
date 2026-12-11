@@ -1526,6 +1526,74 @@
       "genie_language": {
         "description": "Language"
       },
+      "xai_web_search": {
+        "description": "网页搜索",
+        "enabled": {
+          "description": "启用网页搜索",
+          "hint": "每 1,000 次调用收费 5 美元，另计模型 token 费用。"
+        },
+        "allowed_domains": {
+          "description": "仅搜索这些域名",
+          "hint": "两个列表任选其一，最多填写 5 个域名。"
+        },
+        "excluded_domains": {
+          "description": "排除这些域名",
+          "hint": "两个列表任选其一，最多填写 5 个域名。"
+        },
+        "enable_image_understanding": {
+          "description": "理解图片",
+          "hint": "同时启用 X 搜索时，模型也可以查看 X 搜索找到的图片。"
+        },
+        "enable_image_search": {
+          "description": "搜索图片"
+        },
+        "user_location": {
+          "description": "搜索的大致位置",
+          "country": {
+            "description": "国家或地区代码",
+            "hint": "两位字母代码，例如 US。"
+          },
+          "city": {
+            "description": "城市"
+          },
+          "region": {
+            "description": "地区"
+          },
+          "timezone": {
+            "description": "时区",
+            "hint": "IANA 时区，例如 Asia/Taipei。"
+          }
+        }
+      },
+      "xai_x_search": {
+        "description": "X 搜索",
+        "enabled": {
+          "description": "启用 X 搜索",
+          "hint": "每取回 1,000 条帖子收费 5 美元，每取回 1,000 个用户资料收费 10 美元，另计模型 token 费用。"
+        },
+        "allowed_x_handles": {
+          "description": "仅搜索这些 X 账号",
+          "hint": "两个列表任选其一，最多填写 20 个账号。填写用户名即可。"
+        },
+        "excluded_x_handles": {
+          "description": "排除这些 X 账号",
+          "hint": "两个列表任选其一，最多填写 20 个账号。填写用户名即可。"
+        },
+        "from_date": {
+          "description": "起始日期",
+          "hint": "YYYY-MM-DD，包含该日期的 UTC 零点。"
+        },
+        "to_date": {
+          "description": "结束日期",
+          "hint": "YYYY-MM-DD，截止到该日期的 UTC 零点，排除当天。"
+        },
+        "enable_image_understanding": {
+          "description": "理解图片"
+        },
+        "enable_video_understanding": {
+          "description": "理解视频"
+        }
+      },
       "xai_native_search": {
         "description": "启用原生搜索功能",
         "hint": "启用后，将通过 xAI 原生 Web Search 进行联网检索（按需计费）。仅对 xAI 提供商生效。"
